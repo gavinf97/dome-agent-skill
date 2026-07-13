@@ -1,0 +1,23 @@
+cff-version: 1.2.0
+message: "If you use this skill in your work, please cite it as below."
+title: "DOME Agent Skill"
+type: software
+license: CC-BY-4.0
+repository-code: "https://github.com/gavinf97/dome-agent-skill"
+url: "https://github.com/gavinf97/dome-agent-skill"
+version: 0.1.0
+date-released: 2026-07-13
+keywords:
+  - DOME
+  - agent skill
+  - Claude
+  - machine learning
+  - reproducibility
+  - FAIR
+  - ELIXIR
+  - bioinformatics
+authors:
+  - family-names: Farrell
+    given-names: Gavin
+    affiliation: BioComputingUP, University of Padova, Italy
+    orcid: "https://orcid.org/0000-0002-0558-8337"
