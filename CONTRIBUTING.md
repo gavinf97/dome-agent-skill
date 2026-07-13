@@ -32,6 +32,18 @@ Before reporting a bug, please:
 
 ---
 
+## Why No Docker
+
+The helper scripts in `scripts/` are lightweight `requests`/`PyMuPDF`/`PyYAML`
+calls with no ML models or heavy dependencies, run directly by Claude via
+its Bash tool inside Claude Code's own sandbox — which is already
+consistent across systems. A Dockerfile would add image-build and
+volume-mount friction without solving a portability problem that doesn't
+exist here. If a future change introduces a genuinely heavy dependency,
+raise that trade-off in an issue before adding a Dockerfile.
+
+---
+
 ## Schema Alignment
 
 Any change to how the skill maps extracted content onto DOME fields must be justified against the [dome-schema](https://github.com/BioComputingUP/dome-schema) definitions and the underlying [DOME Recommendations](https://doi.org/10.1038/s41592-021-01205-4). If a proposed change implies the schema itself is incomplete or incorrect, raise that separately against dome-schema rather than working around it here.

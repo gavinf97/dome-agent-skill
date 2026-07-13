@@ -17,6 +17,71 @@ Given a **paper URL or DOI** (and optionally a code repository or other relevant
 
 ---
 
+## Installation
+
+This is a [Claude Agent Skill](https://www.anthropic.com/) — a `SKILL.md` package that [Claude Code](https://claude.com/claude-code) auto-discovers from a skills directory. To install it:
+
+```bash
+# Personal (available in every project):
+git clone https://github.com/gavinf97/dome-agent-skill.git ~/.claude/skills/dome-agent-skill
+
+# Or project-scoped (available only inside one project):
+git clone https://github.com/gavinf97/dome-agent-skill.git <your-project>/.claude/skills/dome-agent-skill
+```
+
+Then install the helper scripts' Python dependencies (Python 3.10+):
+
+```bash
+cd ~/.claude/skills/dome-agent-skill
+pip install -r scripts/requirements.txt
+```
+
+No Docker, no other services to run — see [CONTRIBUTING.md](./CONTRIBUTING.md#why-no-docker) for why.
+
+### Configuration
+
+| Variable | Required | Purpose |
+|---|---|---|
+| `GITHUB_TOKEN` | No | Raises the GitHub API rate limit used by `scripts/inspect_external_link.py` (step 6, the lightweight external-link check). Works unauthenticated too, just at a lower rate limit. |
+| `DOME_REGISTRY_TOKEN` | Only for the final submit step | Your JWT from the DOME Registry's ORCID login, used by `scripts/submit_registry.py` to POST the reviewed entry. Log in once at [registry.dome-ml.org](https://registry.dome-ml.org), retrieve the token, then `export DOME_REGISTRY_TOKEN="<your JWT>"`. Not needed for anything before the human-review/submit step, and never needed at all if you only want the generated JSON + report. |
+
+---
+
+## Usage
+
+Once installed, just ask Claude Code naturally in a session — no special syntax needed, the skill triggers on intent:
+
+> "Assess this paper for DOME compliance: https://doi.org/10.1038/s41592-021-01205-4"
+
+> "Generate a DOME registry entry for this preprint, here's the code repo too: \<arXiv/bioRxiv URL\> and \<GitHub URL\>"
+
+Claude will then work through the pipeline described in [SKILL.md](./SKILL.md):
+resolve bibliographic metadata → fetch full text & supplementary files →
+extract text → fill the 21 DOME fields (tagging each field's source) →
+lightweight external check for anything still missing → a notes summary of
+gaps and improvement suggestions → **pause for your review** → and, only on
+your explicit go-ahead, submit to the DOME Registry.
+
+Every step before submission runs with no side effects beyond writing files
+to a local working directory; nothing is sent to the registry without an
+explicit confirmation from you.
+
+### Running the helper scripts standalone
+
+Each script in `scripts/` is also a normal CLI tool, useful for testing or
+for using a step outside of Claude Code:
+
+```bash
+python scripts/resolve_publication.py "10.1038/s41592-021-01205-4"
+python scripts/fetch_fulltext.py --outdir ./workdir --pmcid PMC8009369 --doi 10.1038/s41592-021-01205-4
+python scripts/extract_pdf_text.py ./workdir/some_supplementary.pdf
+python scripts/inspect_external_link.py "https://github.com/some-org/some-repo"
+python scripts/suggest_osai_components.py "model weights not publicly available" --top 3
+python scripts/submit_registry.py entry.json --dry-run   # always preview before a real submission
+```
+
+---
+
 ## Status
 
 The skill (`SKILL.md` and its supporting `scripts/`/`references/`) is implemented and its helper scripts are tested against live APIs. It has not yet been used end-to-end to submit a real entry to the DOME Registry — the registry submission step in particular depends on the production API's write endpoints, which appear to be mid-migration (see the note at the top of `scripts/submit_registry.py`).
@@ -51,9 +116,7 @@ dome-agent-skill/
     └── osai_guidelines.md
 ```
 
-### How the pipeline works
-
-Given a paper URL/DOI, the skill: (1) resolves ground-truth bibliographic metadata via CrossRef/Zenodo/arXiv/bioRxiv/medRxiv/Europe PMC, (2) fetches the full text and parsable supplementary files (Europe PMC's REST API, or a direct PDF for arXiv/bioRxiv/medRxiv preprints), (3) extracts text from any PDFs, (4) has Claude itself fill the 21 DOME fields against `references/field_extraction_guide.md`, tagging every field's source, (5) does a lightweight, non-exhaustive external check (GitHub metadata + README only, no cloning) for anything still missing, (6) writes a notes summary of what's missing and how the paper could improve its DOME reporting — grounded in the [OSAI ecosystem](https://github.com/BioComputingUP/OSAI_ecosystem) — and (7) after explicit human review, optionally submits the entry to the DOME Registry API.
+See [Usage](#usage) above for the pipeline walkthrough, or [SKILL.md](./SKILL.md) for the full phase-by-phase instructions Claude follows.
 
 ---
 
