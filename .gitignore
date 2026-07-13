@@ -18,3 +18,8 @@ node_modules/
 # Editors
 .vscode/
 .idea/
+
+# Skill working directories (downloaded PDFs, extracted text) — not committed
+workdir/
+*.pdf
+!references/*.pdf

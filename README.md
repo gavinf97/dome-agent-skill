@@ -19,7 +19,7 @@ Given a **paper URL or DOI** (and optionally a code repository or other relevant
 
 ## Status
 
-This repository currently holds the project scaffold only (licensing, contribution, and citation files). The skill itself (`SKILL.md` and its supporting scripts/references) is under active development and not yet present in this repository.
+The skill (`SKILL.md` and its supporting `scripts/`/`references/`) is implemented and its helper scripts are tested against live APIs. It has not yet been used end-to-end to submit a real entry to the DOME Registry — the registry submission step in particular depends on the production API's write endpoints, which appear to be mid-migration (see the note at the top of `scripts/submit_registry.py`).
 
 ---
 
@@ -27,15 +27,33 @@ This repository currently holds the project scaffold only (licensing, contributi
 
 ```
 dome-agent-skill/
-├── LICENSE.md          # CC BY 4.0
+├── LICENSE.md            # CC BY 4.0
 ├── README.md
-├── CONTRIBUTING.md      # How to contribute
-├── CODE_OF_CONDUCT.md   # Community code of conduct
-├── CITATION.cff         # Citation metadata
-└── .gitignore
+├── CONTRIBUTING.md       # How to contribute
+├── CODE_OF_CONDUCT.md    # Community code of conduct
+├── CITATION.cff          # Citation metadata
+├── .gitignore
+├── SKILL.md              # The skill itself — an 8-phase pipeline, see below
+├── scripts/              # Deterministic helper scripts (API calls, PDF extraction, submission)
+│   ├── requirements.txt
+│   ├── resolve_publication.py
+│   ├── fetch_fulltext.py
+│   ├── extract_pdf_text.py
+│   ├── inspect_external_link.py
+│   ├── suggest_osai_components.py
+│   └── submit_registry.py
+└── references/           # Schema copies + per-field extraction guidance Claude reads while working
+    ├── dome-schema-v2.0.0.json
+    ├── dome-schema-v1.0.0.json
+    ├── entry_example.json
+    ├── entry_template.json
+    ├── field_extraction_guide.md
+    └── osai_guidelines.md
 ```
 
-As the skill is built out, this will grow to include `SKILL.md` and its supporting `references/`/`scripts/` directories, following the standard Claude Agent Skill package layout.
+### How the pipeline works
+
+Given a paper URL/DOI, the skill: (1) resolves ground-truth bibliographic metadata via CrossRef/Zenodo/arXiv/bioRxiv/medRxiv/Europe PMC, (2) fetches the full text and parsable supplementary files (Europe PMC's REST API, or a direct PDF for arXiv/bioRxiv/medRxiv preprints), (3) extracts text from any PDFs, (4) has Claude itself fill the 21 DOME fields against `references/field_extraction_guide.md`, tagging every field's source, (5) does a lightweight, non-exhaustive external check (GitHub metadata + README only, no cloning) for anything still missing, (6) writes a notes summary of what's missing and how the paper could improve its DOME reporting — grounded in the [OSAI ecosystem](https://github.com/BioComputingUP/OSAI_ecosystem) — and (7) after explicit human review, optionally submits the entry to the DOME Registry API.
 
 ---
 
