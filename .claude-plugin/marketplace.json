@@ -1,0 +1,17 @@
+{
+  "name": "dome-marketplace",
+  "owner": {
+    "name": "Gavin Farrell",
+    "email": "contact@dome-ml.org"
+  },
+  "description": "DOME standard assessment and registry tooling for Claude Code.",
+  "plugins": [
+    {
+      "name": "dome-agent-skill",
+      "displayName": "DOME Agent Skill",
+      "source": "./",
+      "description": "Assesses supervised ML papers in biology against the DOME standard (Data, Optimisation, Model, Evaluation), generates a dome-schema-conformant registry entry, and submits it to the DOME Registry after human review.",
+      "version": "0.1.0"
+    }
+  ]
+}

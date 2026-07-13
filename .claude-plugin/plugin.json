@@ -1,0 +1,12 @@
+{
+  "name": "dome-agent-skill",
+  "displayName": "DOME Agent Skill",
+  "description": "Assesses supervised ML papers in biology against the DOME standard (Data, Optimisation, Model, Evaluation), generates a dome-schema-conformant registry entry, and submits it to the DOME Registry after human review.",
+  "version": "0.1.0",
+  "author": {
+    "name": "Gavin Farrell",
+    "email": "contact@dome-ml.org"
+  },
+  "repository": "https://github.com/gavinf97/dome-agent-skill",
+  "license": "CC-BY-4.0"
+}

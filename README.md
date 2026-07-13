@@ -19,7 +19,20 @@ Given a **paper URL or DOI** (and optionally a code repository or other relevant
 
 ## Installation
 
-This is a [Claude Agent Skill](https://www.anthropic.com/) — a `SKILL.md` package that [Claude Code](https://claude.com/claude-code) auto-discovers from a skills directory. To install it:
+This repository is both a standalone [Claude Agent Skill](https://www.anthropic.com/) (`SKILL.md` + `scripts/` + `references/`) and a self-hosted [Claude Code plugin marketplace](https://docs.claude.com/en/docs/claude-code/plugins) (`.claude-plugin/`) — pick whichever installation path fits.
+
+### Option A — Plugin marketplace (recommended, works for anyone)
+
+Inside a Claude Code session:
+
+```
+/plugin marketplace add gavinf97/dome-agent-skill
+/plugin install dome-agent-skill@dome-marketplace
+```
+
+This is the shareable path — anyone can run these two commands to discover and install the skill; no manual file placement needed.
+
+### Option B — Manual local install (this machine only)
 
 ```bash
 # Personal (available in every project):
@@ -29,10 +42,13 @@ git clone https://github.com/gavinf97/dome-agent-skill.git ~/.claude/skills/dome
 git clone https://github.com/gavinf97/dome-agent-skill.git <your-project>/.claude/skills/dome-agent-skill
 ```
 
-Then install the helper scripts' Python dependencies (Python 3.10+):
+A skill placed directly in `~/.claude/skills/` or `<project>/.claude/skills/` is discoverable only by the local user who put it there — it is **not** visible to anyone else, even if this repo is public. Use Option A to actually share it.
+
+### Either way
+
+Install the helper scripts' Python dependencies (Python 3.10+):
 
 ```bash
-cd ~/.claude/skills/dome-agent-skill
 pip install -r scripts/requirements.txt
 ```
 
@@ -98,6 +114,9 @@ dome-agent-skill/
 ├── CODE_OF_CONDUCT.md    # Community code of conduct
 ├── CITATION.cff          # Citation metadata
 ├── .gitignore
+├── .claude-plugin/       # Plugin manifest + self-hosted marketplace (see Installation)
+│   ├── plugin.json
+│   └── marketplace.json
 ├── SKILL.md              # The skill itself — an 8-phase pipeline, see below
 ├── scripts/              # Deterministic helper scripts (API calls, PDF extraction, submission)
 │   ├── requirements.txt
